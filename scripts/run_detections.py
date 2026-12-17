@@ -1,0 +1,73 @@
+
+import json
+import sys
+
+from pathlib import Path
+
+
+PROJECT_ROOT = Path(__file__).resolve().parents[1]
+
+sys.path.insert(0, str(PROJECT_ROOT))
+
+from src.storage.repository import fetch_events
+from src.detection.engine import DetectionEngine
+
+from src.detection.rules.ssh_bruteforce import (
+    SSHBruteForceRule
+)
+
+
+def main():
+
+    database_file = (
+        PROJECT_ROOT
+        / "data"
+        / "processed"
+        / "soc_events.db"
+    )
+
+    if not database_file.exists():
+        print(f"Database not found: {database_file}")
+        return 1
+
+    try:
+
+        events = fetch_events(database_file)
+
+        rules = [
+            SSHBruteForceRule(
+                threshold=4,
+                window_seconds=300
+            )
+        ]
+
+        engine = DetectionEngine(rules)
+
+        findings = engine.run(events)
+
+        print(f"Events analyzed: {len(events)}")
+        print(f"Detection findings: {len(findings)}")
+
+        results = [
+            finding.to_dict()
+            for finding in findings
+        ]
+
+        print("\nDetection Results:")
+
+        print(
+            json.dumps(
+                results,
+                indent=4
+            )
+        )
+
+    except Exception as exc:
+        print(f"Detection execution failed: {exc}")
+        return 1
+
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

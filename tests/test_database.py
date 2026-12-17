@@ -4,6 +4,7 @@ import sqlite3
 import tempfile
 import unittest
 
+from contextlib import closing
 from pathlib import Path
 
 from src.storage.database import (
@@ -17,16 +18,12 @@ class TestDatabase(unittest.TestCase):
 
     def setUp(self):
         self.temp_directory = tempfile.TemporaryDirectory()
-
-        self.db_path = (
-            Path(self.temp_directory.name) / "test.db"
-        )
+        self.db_path = Path(self.temp_directory.name) / "test.db"
 
     def tearDown(self):
         self.temp_directory.cleanup()
 
     def sample_event(self):
-
         return {
             "timestamp": "2026-12-15T09:02:00",
             "hostname": "kali-soc-lab",
@@ -50,11 +47,9 @@ class TestDatabase(unittest.TestCase):
         }
 
     def test_database_initialization(self):
-
         initialize_database(self.db_path)
 
-        with sqlite3.connect(self.db_path) as connection:
-
+        with closing(sqlite3.connect(self.db_path)) as connection:
             result = connection.execute(
                 """
                 SELECT name
@@ -66,7 +61,6 @@ class TestDatabase(unittest.TestCase):
         self.assertIsNotNone(result)
 
     def test_insert_event(self):
-
         event = self.sample_event()
 
         inserted, skipped = insert_events(
@@ -77,8 +71,7 @@ class TestDatabase(unittest.TestCase):
         self.assertEqual(inserted, 1)
         self.assertEqual(skipped, 0)
 
-        with sqlite3.connect(self.db_path) as connection:
-
+        with closing(sqlite3.connect(self.db_path)) as connection:
             result = connection.execute(
                 """
                 SELECT username, source_ip, outcome
@@ -92,7 +85,6 @@ class TestDatabase(unittest.TestCase):
         )
 
     def test_duplicate_prevention(self):
-
         event = self.sample_event()
 
         inserted, skipped = insert_events(
@@ -103,8 +95,7 @@ class TestDatabase(unittest.TestCase):
         self.assertEqual(inserted, 1)
         self.assertEqual(skipped, 1)
 
-        with sqlite3.connect(self.db_path) as connection:
-
+        with closing(sqlite3.connect(self.db_path)) as connection:
             count = connection.execute(
                 "SELECT COUNT(*) FROM events"
             ).fetchone()[0]
@@ -112,7 +103,6 @@ class TestDatabase(unittest.TestCase):
         self.assertEqual(count, 1)
 
     def test_jsonl_loading(self):
-
         events = [
             self.sample_event(),
             {
@@ -132,7 +122,6 @@ class TestDatabase(unittest.TestCase):
         )
 
         with jsonl_path.open("w", encoding="utf-8") as output:
-
             for event in events:
                 output.write(json.dumps(event) + "\n")
 
@@ -145,7 +134,6 @@ class TestDatabase(unittest.TestCase):
         self.assertEqual(skipped, 0)
 
     def test_malformed_json_rolls_back_transaction(self):
-
         jsonl_path = (
             Path(self.temp_directory.name) / "invalid.jsonl"
         )
@@ -163,8 +151,7 @@ class TestDatabase(unittest.TestCase):
                 self.db_path,
             )
 
-        with sqlite3.connect(self.db_path) as connection:
-
+        with closing(sqlite3.connect(self.db_path)) as connection:
             count = connection.execute(
                 "SELECT COUNT(*) FROM events"
             ).fetchone()[0]
@@ -174,4 +161,3 @@ class TestDatabase(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
-

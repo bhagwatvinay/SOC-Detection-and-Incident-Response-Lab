@@ -10,10 +10,15 @@ PROJECT_ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(PROJECT_ROOT))
 
 from src.storage.repository import fetch_events
+
 from src.detection.engine import DetectionEngine
 
 from src.detection.rules.ssh_bruteforce import (
     SSHBruteForceRule
+)
+
+from src.detection.rules.failed_then_successful import (
+    FailedThenSuccessfulLoginRule
 )
 
 
@@ -38,7 +43,12 @@ def main():
             SSHBruteForceRule(
                 threshold=4,
                 window_seconds=300
-            )
+            ),
+
+            FailedThenSuccessfulLoginRule(
+                failure_threshold=4,
+                window_seconds=300
+            ),
         ]
 
         engine = DetectionEngine(rules)
@@ -46,6 +56,7 @@ def main():
         findings = engine.run(events)
 
         print(f"Events analyzed: {len(events)}")
+        print(f"Rules executed: {len(rules)}")
         print(f"Detection findings: {len(findings)}")
 
         results = [

@@ -4,7 +4,7 @@ from datetime import datetime, timedelta
 
 from src.detection.base import DetectionRule
 from src.detection.models import DetectionFinding
-
+from src.detection.attack_mapping import get_technique_ids
 
 class SSHAccountProbingRule(DetectionRule):
     """
@@ -259,6 +259,7 @@ class SSHAccountProbingRule(DetectionRule):
                         evidence_event_ids=evidence_ids,
                         source_ip=source_ip,
                         username=None,
+            mitre_techniques=get_technique_ids(self.rule_id),
                     )
                 )
 

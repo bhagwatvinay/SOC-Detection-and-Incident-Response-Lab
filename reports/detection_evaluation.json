@@ -122,5 +122,60 @@
         "name": "SOC Detection Evaluation Scenarios",
         "version": "1.0",
         "ground_truth_note": "Labels are assigned from the intended synthetic scenario. They are controlled laboratory labels, not evidence from real-world incidents."
+    },
+    "attack_mappings": {
+        "DET-001": {
+            "rule_id": "DET-001",
+            "mapping_status": "candidate",
+            "confidence": "limited",
+            "techniques": [
+                {
+                    "id": "T1110.001",
+                    "name": "Password Guessing",
+                    "tactic": "Credential Access",
+                    "url": "https://attack.mitre.org/techniques/T1110/001/"
+                }
+            ],
+            "detection_strategy": {
+                "id": "DET0463",
+                "analytics": [
+                    "AN1278"
+                ],
+                "url": "https://attack.mitre.org/detectionstrategies/DET0463/"
+            },
+            "rationale": "Repeated failed SSH password authentication attempts are consistent with password guessing behavior.",
+            "limitations": "The log records do not expose the actual password values or prove malicious intent. Repeated failures can also result from legitimate user mistakes."
+        },
+        "DET-002": {
+            "rule_id": "DET-002",
+            "mapping_status": "candidate",
+            "confidence": "limited",
+            "techniques": [
+                {
+                    "id": "T1110.001",
+                    "name": "Password Guessing",
+                    "tactic": "Credential Access",
+                    "url": "https://attack.mitre.org/techniques/T1110/001/"
+                }
+            ],
+            "detection_strategy": {
+                "id": "DET0463",
+                "analytics": [
+                    "AN1276"
+                ],
+                "url": "https://attack.mitre.org/detectionstrategies/DET0463/"
+            },
+            "rationale": "Repeated authentication failures followed by a successful login from the same source IP and username are consistent with a password-guessing sequence.",
+            "limitations": "The event sequence does not prove that a guessed password was used or that an account was compromised. Legitimate users can produce the same sequence."
+        },
+        "DET-003": {
+            "rule_id": "DET-003",
+            "mapping_status": "unmapped",
+            "confidence": "not_assigned",
+            "techniques": [],
+            "detection_strategy": null,
+            "rationale": "The rule identifies authentication attempts against multiple usernames from one source IP.",
+            "limitations": "The available logs do not establish actual account enumeration or repeated use of the same password across multiple accounts. No direct ATT&CK technique is assigned."
+        }
     }
 }

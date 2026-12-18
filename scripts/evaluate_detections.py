@@ -11,6 +11,8 @@ sys.path.insert(0, str(PROJECT_ROOT))
 
 from src.detection.evaluator import evaluate_scenarios
 
+from src.detection.attack_mapping import get_rule_mapping
+
 from src.detection.rules.ssh_bruteforce import (
     SSHBruteForceRule
 )
@@ -25,6 +27,8 @@ from src.detection.rules.account_probing import (
 
 
 def format_metric(value):
+    """Format metric values as percentages."""
+
     if value is None:
         return "N/A"
 
@@ -52,10 +56,12 @@ def main():
 
     try:
 
+        # Load the labelled evaluation dataset.
         dataset = json.loads(
             dataset_file.read_text(encoding="utf-8")
         )
 
+        # Register all three detection rules.
         rules = [
             SSHBruteForceRule(
                 threshold=4,
@@ -74,17 +80,28 @@ def main():
             ),
         ]
 
+        # Execute detection evaluation.
         report = evaluate_scenarios(
             dataset["scenarios"],
             rules
         )
 
+        # Add dataset information.
         report["dataset"] = {
             "name": dataset.get("dataset_name"),
             "version": dataset.get("dataset_version"),
-            "ground_truth_note": dataset.get("ground_truth_note"),
+            "ground_truth_note": dataset.get(
+                "ground_truth_note"
+            ),
         }
 
+        # Add MITRE ATT&CK mappings.
+        report["attack_mappings"] = {
+            rule_id: get_rule_mapping(rule_id)
+            for rule_id in report["rule_metrics"]
+        }
+
+        # Save the complete evaluation report.
         report_file.parent.mkdir(
             parents=True,
             exist_ok=True
@@ -95,6 +112,7 @@ def main():
             encoding="utf-8",
         )
 
+        # Display evaluation summary.
         print("SOC DETECTION EVALUATION")
         print("=" * 65)
 
@@ -144,12 +162,16 @@ def main():
                 f"Accuracy: {format_metric(metrics['accuracy'])}"
             )
 
+        # Display scenario-level results.
         print("\nSCENARIO-LEVEL RESULTS")
         print("-" * 65)
 
         for result in report["scenario_results"]:
 
-            print(f"\n{result['scenario_id']} - {result['label']}")
+            print(
+                f"\n{result['scenario_id']} - "
+                f"{result['label']}"
+            )
 
             print(
                 f"Expected: {result['expected_rule_ids']}"
@@ -170,6 +192,22 @@ def main():
                     "Missed detections: "
                     f"{result['missed_rule_ids']}"
                 )
+
+        print("\nATT&CK MAPPING SUMMARY")
+        print("-" * 65)
+
+        for rule_id, mapping in report["attack_mappings"].items():
+
+            technique_ids = [
+                technique["id"]
+                for technique in mapping["techniques"]
+            ]
+
+            print(
+                f"{rule_id}: "
+                f"{mapping['mapping_status']} | "
+                f"{technique_ids}"
+            )
 
         print("\nEvaluation report saved to:")
         print(report_file.relative_to(PROJECT_ROOT))

@@ -1,0 +1,88 @@
+
+{
+  "dataset_version": "1.0",
+  "dataset_name": "SOC Detection Evaluation Scenarios",
+  "evaluation_unit": "scenario-rule pair",
+  "ground_truth_note": "Labels are assigned from the intended synthetic scenario. They are controlled laboratory labels, not evidence from real-world incidents.",
+  "scenarios": [
+    {
+      "scenario_id": "EVAL-001",
+      "label": "suspicious",
+      "description": "Four failed SSH authentication attempts against one username from the same source IP within five minutes.",
+      "expected_rule_ids": ["DET-001"],
+      "events": [
+        {"event_id": 1, "timestamp": "2026-12-15T09:00:00", "process": "sshd", "event_type": "authentication", "action": "login", "outcome": "failure", "username": "analyst", "source_ip": "203.0.113.10"},
+        {"event_id": 2, "timestamp": "2026-12-15T09:00:30", "process": "sshd", "event_type": "authentication", "action": "login", "outcome": "failure", "username": "analyst", "source_ip": "203.0.113.10"},
+        {"event_id": 3, "timestamp": "2026-12-15T09:01:00", "process": "sshd", "event_type": "authentication", "action": "login", "outcome": "failure", "username": "analyst", "source_ip": "203.0.113.10"},
+        {"event_id": 4, "timestamp": "2026-12-15T09:01:30", "process": "sshd", "event_type": "authentication", "action": "login", "outcome": "failure", "username": "analyst", "source_ip": "203.0.113.10"}
+      ]
+    },
+    {
+      "scenario_id": "EVAL-002",
+      "label": "suspicious",
+      "description": "Four failed SSH authentication attempts followed by a successful login for the same username and source IP.",
+      "expected_rule_ids": ["DET-001", "DET-002"],
+      "events": [
+        {"event_id": 1, "timestamp": "2026-12-15T09:00:00", "process": "sshd", "event_type": "authentication", "action": "login", "outcome": "failure", "username": "analyst", "source_ip": "203.0.113.11"},
+        {"event_id": 2, "timestamp": "2026-12-15T09:00:30", "process": "sshd", "event_type": "authentication", "action": "login", "outcome": "failure", "username": "analyst", "source_ip": "203.0.113.11"},
+        {"event_id": 3, "timestamp": "2026-12-15T09:01:00", "process": "sshd", "event_type": "authentication", "action": "login", "outcome": "failure", "username": "analyst", "source_ip": "203.0.113.11"},
+        {"event_id": 4, "timestamp": "2026-12-15T09:01:30", "process": "sshd", "event_type": "authentication", "action": "login", "outcome": "failure", "username": "analyst", "source_ip": "203.0.113.11"},
+        {"event_id": 5, "timestamp": "2026-12-15T09:02:00", "process": "sshd", "event_type": "authentication", "action": "login", "outcome": "success", "username": "analyst", "source_ip": "203.0.113.11"}
+      ]
+    },
+    {
+      "scenario_id": "EVAL-003",
+      "label": "suspicious",
+      "description": "One source IP attempts authentication against two distinct usernames, including the configured sensitive account name root.",
+      "expected_rule_ids": ["DET-003"],
+      "events": [
+        {"event_id": 1, "timestamp": "2026-12-15T09:00:00", "process": "sshd", "event_type": "account_activity", "action": "invalid_user", "outcome": "failure", "username": "admin", "source_ip": "198.51.100.25"},
+        {"event_id": 2, "timestamp": "2026-12-15T09:00:30", "process": "sshd", "event_type": "authentication", "action": "login", "outcome": "failure", "username": "root", "source_ip": "198.51.100.25"}
+      ]
+    },
+    {
+      "scenario_id": "EVAL-004",
+      "label": "benign",
+      "description": "Only three failed SSH attempts occur against one username. The brute-force threshold is not reached.",
+      "expected_rule_ids": [],
+      "events": [
+        {"event_id": 1, "timestamp": "2026-12-15T09:00:00", "process": "sshd", "event_type": "authentication", "action": "login", "outcome": "failure", "username": "analyst", "source_ip": "203.0.113.20"},
+        {"event_id": 2, "timestamp": "2026-12-15T09:01:00", "process": "sshd", "event_type": "authentication", "action": "login", "outcome": "failure", "username": "analyst", "source_ip": "203.0.113.20"},
+        {"event_id": 3, "timestamp": "2026-12-15T09:02:00", "process": "sshd", "event_type": "authentication", "action": "login", "outcome": "failure", "username": "analyst", "source_ip": "203.0.113.20"}
+      ]
+    },
+    {
+      "scenario_id": "EVAL-005",
+      "label": "benign",
+      "description": "Two legitimate users share a workstation and produce failed authentication attempts from the same source IP.",
+      "expected_rule_ids": [],
+      "events": [
+        {"event_id": 1, "timestamp": "2026-12-15T09:00:00", "process": "sshd", "event_type": "authentication", "action": "login", "outcome": "failure", "username": "alice", "source_ip": "203.0.113.30"},
+        {"event_id": 2, "timestamp": "2026-12-15T09:01:00", "process": "sshd", "event_type": "authentication", "action": "login", "outcome": "failure", "username": "bob", "source_ip": "203.0.113.30"}
+      ]
+    },
+    {
+      "scenario_id": "EVAL-006",
+      "label": "benign",
+      "description": "A legitimate user mistypes a password four times and then logs in successfully from the same source IP.",
+      "expected_rule_ids": [],
+      "events": [
+        {"event_id": 1, "timestamp": "2026-12-15T09:00:00", "process": "sshd", "event_type": "authentication", "action": "login", "outcome": "failure", "username": "analyst", "source_ip": "203.0.113.40"},
+        {"event_id": 2, "timestamp": "2026-12-15T09:00:30", "process": "sshd", "event_type": "authentication", "action": "login", "outcome": "failure", "username": "analyst", "source_ip": "203.0.113.40"},
+        {"event_id": 3, "timestamp": "2026-12-15T09:01:00", "process": "sshd", "event_type": "authentication", "action": "login", "outcome": "failure", "username": "analyst", "source_ip": "203.0.113.40"},
+        {"event_id": 4, "timestamp": "2026-12-15T09:01:30", "process": "sshd", "event_type": "authentication", "action": "login", "outcome": "failure", "username": "analyst", "source_ip": "203.0.113.40"},
+        {"event_id": 5, "timestamp": "2026-12-15T09:02:00", "process": "sshd", "event_type": "authentication", "action": "login", "outcome": "success", "username": "analyst", "source_ip": "203.0.113.40"}
+      ]
+    },
+    {
+      "scenario_id": "EVAL-007",
+      "label": "benign",
+      "description": "Failed authentication attempts against different usernames originate from separate source IPs.",
+      "expected_rule_ids": [],
+      "events": [
+        {"event_id": 1, "timestamp": "2026-12-15T09:00:00", "process": "sshd", "event_type": "authentication", "action": "login", "outcome": "failure", "username": "admin", "source_ip": "198.51.100.80"},
+        {"event_id": 2, "timestamp": "2026-12-15T09:00:30", "process": "sshd", "event_type": "authentication", "action": "login", "outcome": "failure", "username": "root", "source_ip": "198.51.100.81"}
+      ]
+    }
+  ]
+}

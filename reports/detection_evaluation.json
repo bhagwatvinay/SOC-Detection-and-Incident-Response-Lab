@@ -1,0 +1,126 @@
+{
+    "evaluation_unit": "scenario-rule pair",
+    "scenario_count": 7,
+    "rule_metrics": {
+        "DET-001": {
+            "tp": 2,
+            "fp": 1,
+            "tn": 4,
+            "fn": 0,
+            "precision": 0.6667,
+            "recall": 1.0,
+            "f1_score": 0.8,
+            "specificity": 0.8,
+            "accuracy": 0.8571
+        },
+        "DET-002": {
+            "tp": 1,
+            "fp": 1,
+            "tn": 5,
+            "fn": 0,
+            "precision": 0.5,
+            "recall": 1.0,
+            "f1_score": 0.6667,
+            "specificity": 0.8333,
+            "accuracy": 0.8571
+        },
+        "DET-003": {
+            "tp": 1,
+            "fp": 1,
+            "tn": 5,
+            "fn": 0,
+            "precision": 0.5,
+            "recall": 1.0,
+            "f1_score": 0.6667,
+            "specificity": 0.8333,
+            "accuracy": 0.8571
+        }
+    },
+    "scenario_results": [
+        {
+            "scenario_id": "EVAL-001",
+            "label": "suspicious",
+            "expected_rule_ids": [
+                "DET-001"
+            ],
+            "detected_rule_ids": [
+                "DET-001"
+            ],
+            "false_positive_rule_ids": [],
+            "missed_rule_ids": []
+        },
+        {
+            "scenario_id": "EVAL-002",
+            "label": "suspicious",
+            "expected_rule_ids": [
+                "DET-001",
+                "DET-002"
+            ],
+            "detected_rule_ids": [
+                "DET-001",
+                "DET-002"
+            ],
+            "false_positive_rule_ids": [],
+            "missed_rule_ids": []
+        },
+        {
+            "scenario_id": "EVAL-003",
+            "label": "suspicious",
+            "expected_rule_ids": [
+                "DET-003"
+            ],
+            "detected_rule_ids": [
+                "DET-003"
+            ],
+            "false_positive_rule_ids": [],
+            "missed_rule_ids": []
+        },
+        {
+            "scenario_id": "EVAL-004",
+            "label": "benign",
+            "expected_rule_ids": [],
+            "detected_rule_ids": [],
+            "false_positive_rule_ids": [],
+            "missed_rule_ids": []
+        },
+        {
+            "scenario_id": "EVAL-005",
+            "label": "benign",
+            "expected_rule_ids": [],
+            "detected_rule_ids": [
+                "DET-003"
+            ],
+            "false_positive_rule_ids": [
+                "DET-003"
+            ],
+            "missed_rule_ids": []
+        },
+        {
+            "scenario_id": "EVAL-006",
+            "label": "benign",
+            "expected_rule_ids": [],
+            "detected_rule_ids": [
+                "DET-001",
+                "DET-002"
+            ],
+            "false_positive_rule_ids": [
+                "DET-001",
+                "DET-002"
+            ],
+            "missed_rule_ids": []
+        },
+        {
+            "scenario_id": "EVAL-007",
+            "label": "benign",
+            "expected_rule_ids": [],
+            "detected_rule_ids": [],
+            "false_positive_rule_ids": [],
+            "missed_rule_ids": []
+        }
+    ],
+    "dataset": {
+        "name": "SOC Detection Evaluation Scenarios",
+        "version": "1.0",
+        "ground_truth_note": "Labels are assigned from the intended synthetic scenario. They are controlled laboratory labels, not evidence from real-world incidents."
+    }
+}

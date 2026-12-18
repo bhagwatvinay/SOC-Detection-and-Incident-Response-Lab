@@ -21,6 +21,10 @@ from src.detection.rules.failed_then_successful import (
     FailedThenSuccessfulLoginRule
 )
 
+from src.detection.rules.account_probing import (
+    SSHAccountProbingRule
+)
+
 
 def main():
 
@@ -48,6 +52,12 @@ def main():
             FailedThenSuccessfulLoginRule(
                 failure_threshold=4,
                 window_seconds=300
+            ),
+
+            SSHAccountProbingRule(
+                minimum_distinct_users=2,
+                window_seconds=300,
+                high_risk_usernames=("root",)
             ),
         ]
 
